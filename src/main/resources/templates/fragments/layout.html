@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  Общие куски всех страниц. Страница подключает их так:
+    <head th:replace="~{fragments/layout :: head('Каталог')}"></head>
+    <header th:replace="~{fragments/layout :: header}"></header>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+  Меню зависит от роли из ${me} (CurrentUserAdvice). Это только удобство:
+  настоящая проверка прав — в сервисах (ADR-013).
+*/-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Автокомфорт'">Автокомфорт</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="bg-slate-800 text-white print:hidden">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
+        <a th:href="@{/}" class="mr-4 py-2 text-lg font-semibold tracking-tight">Автокомфорт</a>
+        <nav th:if="${me != null}" class="flex flex-wrap gap-1">
+            <th:block th:if="${me.is('STOREKEEPER')}">
+                <a class="nav-link" th:href="@{/catalog}">Каталог</a>
+                <a class="nav-link" th:href="@{/stock/receipts/new}">Приёмка</a>
+                <a class="nav-link" th:href="@{/stock/write-offs/new}">Списание</a>
+                <a class="nav-link" th:href="@{/stock/report}">Остатки</a>
+            </th:block>
+            <th:block th:if="${me.is('SELLER')}">
+                <a class="nav-link" th:href="@{/sales/checkout}">Касса</a>
+                <a class="nav-link" th:href="@{/sales/returns}">Возврат</a>
+                <a class="nav-link" th:href="@{/sales/shift}">Смена</a>
+                <a class="nav-link" th:href="@{/catalog}">Каталог</a>
+            </th:block>
+            <th:block th:if="${me.is('MANAGER')}">
+                <a class="nav-link" th:href="@{/stock/report}">Остатки</a>
+                <a class="nav-link" th:href="@{/sales/report}">Продажи за день</a>
+                <a class="nav-link" th:href="@{/catalog}">Каталог</a>
+            </th:block>
+        </nav>
+        <div th:if="${me != null}" class="ml-auto flex items-center gap-3 text-sm">
+            <span class="text-slate-300">
+                <span th:text="${me.fullName}">Иванов И. И.</span>
+                (<span th:text="${me.role.label()}">роль</span>)
+            </span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-link">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}">Готово</div>
+    <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}">Ошибка</div>
+</div>
+
+</body>
+</html>

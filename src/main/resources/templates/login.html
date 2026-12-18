@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}"></head>
+<body class="flex min-h-screen items-center justify-center bg-slate-100">
+<main class="w-full max-w-sm px-4">
+    <h1 class="mb-6 text-center text-2xl font-semibold text-slate-900">Автокомфорт</h1>
+    <div class="card">
+        <!--/* POST /login обрабатывает Spring Security; ?error и ?logout он добавляет сам. */-->
+        <div th:if="${param.error}" class="alert alert-error">Неверный логин или пароль</div>
+        <div th:if="${param.logout}" class="alert alert-success">Вы вышли из системы</div>
+        <form th:action="@{/login}" method="post" class="space-y-4">
+            <div>
+                <label class="field-label" for="username">Логин</label>
+                <input class="field" id="username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div>
+                <label class="field-label" for="password">Пароль</label>
+                <input class="field" id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Войти</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

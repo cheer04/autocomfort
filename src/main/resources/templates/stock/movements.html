@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Движения: ' + ${product.article})}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-6">
+    <a class="link muted" th:href="@{/catalog/products/{id}(id=${product.id})}">← Карточка товара</a>
+    <h1 class="page-title mt-2">
+        Движения: <span class="font-mono" th:text="${product.article}">BKR6E</span>
+        <span class="font-normal text-slate-600" th:text="${product.name}">Свеча</span>
+    </h1>
+    <p class="mb-4 text-sm">Текущий остаток:
+        <strong th:text="${@fmt.qty(balance) + ' ' + product.unitCode}">4 шт</strong>
+        <span class="muted">— равен сумме всех движений ниже (правило П2).</span>
+    </p>
+
+    <div class="card overflow-x-auto p-0">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Операция</th>
+                <th>Документ</th>
+                <th class="num">Изменение</th>
+                <th class="num">Остаток после</th>
+                <th>Кто</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <td class="whitespace-nowrap" th:text="${@fmt.dateTime(r.createdAt)}">01.11.2026 10:00</td>
+                <td th:text="${r.type.label()}">Приёмка</td>
+                <td><a class="link font-mono" th:href="@{${r.documentUrl()}}" th:text="${r.documentNumber}">П-1</a></td>
+                <td class="num font-medium"
+                    th:classappend="${r.quantityChange.signum() > 0} ? 'text-green-700' : 'text-red-700'"
+                    th:text="${(r.quantityChange.signum() > 0 ? '+' : '−') + @fmt.qty(r.quantityChange.abs())}">+10</td>
+                <td class="num" th:text="${@fmt.qty(r.balanceAfter)}">10</td>
+                <td th:text="${r.authorName}">Иванов</td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}">
+                <td colspan="6" class="py-6 text-center text-slate-500">Движений ещё не было</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="mb-4 flex items-center justify-between gap-4">
+        <h1 class="page-title mb-0">Каталог</h1>
+        <a th:if="${me.is('STOREKEEPER')}" class="btn btn-primary" th:href="@{/catalog/products/new}">+ Новый товар</a>
+    </div>
+
+    <div class="mb-6 grid gap-4 md:grid-cols-2">
+        <!--/* UC-01: поиск по артикулу, названию или штрихкоду */-->
+        <form class="card" th:action="@{/catalog}" method="get">
+            <label class="field-label" for="q">Поиск по артикулу, названию или штрихкоду</label>
+            <div class="flex gap-2">
+                <input class="field" id="q" name="q" th:value="${q}" placeholder="например, BKR6E или свеча" autofocus>
+                <button class="btn btn-primary" type="submit">Найти</button>
+            </div>
+        </form>
+
+        <!--/* UC-02: подбор по автомобилю. Выбор марки перезагружает список моделей и т. д. */-->
+        <form class="card" th:action="@{/catalog}" method="get">
+            <span class="field-label">Подбор по автомобилю</span>
+            <div class="grid grid-cols-3 gap-2">
+                <select class="field" name="makeId" data-autosubmit data-reset="modelId,generationId" aria-label="Марка">
+                    <option value="">Марка</option>
+                    <option th:each="m : ${makes}" th:value="${m.id}" th:text="${m.name}"
+                            th:selected="${m.id == makeId}">Toyota</option>
+                </select>
+                <select class="field" name="modelId" data-autosubmit data-reset="generationId" aria-label="Модель"
+                        th:disabled="${makeId == null}">
+                    <option value="">Модель</option>
+                    <option th:each="m : ${models}" th:value="${m.id}" th:text="${m.name}"
+                            th:selected="${m.id == modelId}">Camry</option>
+                </select>
+                <select class="field" name="generationId" data-autosubmit aria-label="Поколение"
+                        th:disabled="${modelId == null}">
+                    <option value="">Поколение</option>
+                    <option th:each="g : ${generations}" th:value="${g.id}"
+                            th:text="${g.name + ' (' + g.years() + ')'}"
+                            th:selected="${g.id == generationId}">XV70</option>
+                </select>
+            </div>
+            <noscript><button class="btn btn-secondary mt-2" type="submit">Показать</button></noscript>
+        </form>
+    </div>
+
+    <div class="card overflow-x-auto p-0" th:if="${searched}">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Артикул</th>
+                <th>Название</th>
+                <th>Категория</th>
+                <th>Бренд</th>
+                <th class="num">Цена</th>
+                <th class="num">Остаток</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${products}" class="hover:bg-slate-50">
+                <td class="font-mono"><a class="link" th:href="@{/catalog/products/{id}(id=${p.id})}" th:text="${p.article}">BKR6E</a></td>
+                <td th:text="${p.name}">Свеча зажигания</td>
+                <td th:text="${p.categoryName}">Свечи</td>
+                <td th:text="${p.brandName}">NGK</td>
+                <td class="num" th:text="${@fmt.money(p.retailPrice)}">450,00 ₽</td>
+                <td class="num" th:classappend="${balances[p.id].signum() == 0} ? 'text-slate-400'"
+                    th:text="${@fmt.qty(balances[p.id]) + ' ' + p.unitCode}">4 шт</td>
+            </tr>
+            <tr th:if="${products.isEmpty()}">
+                <td colspan="6" class="py-6 text-center text-slate-500">Ничего не найдено</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:unless="${searched}" class="muted">Введите запрос или выберите автомобиль.</p>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

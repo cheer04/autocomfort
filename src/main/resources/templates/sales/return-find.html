@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Возврат')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-xl px-4 py-6">
+    <h1 class="page-title">Возврат покупателя</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form class="card" th:action="@{/sales/returns}" method="get">
+        <label class="field-label" for="number">Номер чека</label>
+        <div class="flex gap-2">
+            <input class="field font-mono" id="number" name="number" th:value="${number}" placeholder="Ч-15 или 15" required autofocus>
+            <button class="btn btn-primary" type="submit">Найти</button>
+        </div>
+        <p class="muted mt-2">Возврат оформляется только по чеку и не больше, чем было продано (правило П7).</p>
+    </form>
+</main>
+</body>
+</html>

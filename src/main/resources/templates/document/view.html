@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--/* S09: общая страница проведённого документа. Данные — DocumentView, его собирает сервис-владелец. */-->
+<head th:replace="~{fragments/layout :: head(${doc.title + ' ' + doc.number})}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-5xl px-4 py-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-900">
+                    <span th:text="${doc.title}">Приёмка</span>
+                    <span class="font-mono" th:text="${doc.number}">П-1</span>
+                </h1>
+                <p class="muted">
+                    Проведён <span th:text="${@fmt.dateTime(doc.postedAt)}">01.11.2026 10:00</span>,
+                    <span th:text="${doc.authorName}">Иванов</span>
+                </p>
+            </div>
+            <div class="flex gap-2 print:hidden">
+                <a th:if="${returnUrl != null and me.is('SELLER')}" class="btn btn-secondary" th:href="${returnUrl}">Оформить возврат</a>
+                <button type="button" class="btn btn-secondary" onclick="window.print()">Печать</button>
+            </div>
+        </div>
+
+        <dl th:unless="${doc.details.isEmpty()}" class="mb-4 grid grid-cols-[10rem_1fr] gap-y-1 text-sm">
+            <th:block th:each="d : ${doc.details}">
+                <dt class="text-slate-500" th:text="${d.label}">Поставщик</dt>
+                <dd>
+                    <a th:if="${d.url != null}" class="link" th:href="@{${d.url}}" th:text="${d.value}">Ч-1</a>
+                    <span th:if="${d.url == null}" th:text="${d.value}">ООО «Запчасть»</span>
+                </dd>
+            </th:block>
+        </dl>
+
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th class="w-8">№</th>
+                    <th>Артикул</th>
+                    <th>Товар</th>
+                    <th class="num">Количество</th>
+                    <th th:if="${doc.showPrices}" class="num">Цена</th>
+                    <th th:if="${doc.showPrices}" class="num">Сумма</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line, st : ${doc.lines}">
+                    <td class="text-slate-400" th:text="${st.count}">1</td>
+                    <td class="font-mono" th:text="${line.article}">BKR6E</td>
+                    <td><a class="link" th:href="@{/catalog/products/{id}(id=${line.productId})}" th:text="${line.name}">Свеча</a></td>
+                    <td class="num" th:text="${@fmt.qty(line.quantity) + ' ' + line.unitCode}">4 шт</td>
+                    <td th:if="${doc.showPrices}" class="num" th:text="${@fmt.money(line.price)}">450 ₽</td>
+                    <td th:if="${doc.showPrices}" class="num" th:text="${@fmt.money(line.sum)}">1 800 ₽</td>
+                </tr>
+                </tbody>
+                <tfoot th:if="${doc.total != null}">
+                <tr>
+                    <td colspan="5" class="text-right font-medium">Итого</td>
+                    <td class="num font-semibold" th:text="${@fmt.money(doc.total)}">1 800 ₽</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

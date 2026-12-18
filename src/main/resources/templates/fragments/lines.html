@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  Редактор строк документа — общий для приёмки (mode = 'receipt'),
+  списания ('write-off') и кассы ('sale').
+
+  Как это работает (ADR-012, ADR-018):
+  - каждая строка — настоящие поля формы (productId, quantity, price…);
+    при отправке скрипт document-lines.js проставляет им имена
+    lines[0].productId, lines[1].productId… подряд, без дыр;
+  - форма уходит обычным POST; если сервис отклонил документ, контроллер
+    показывает страницу снова с теми же строками — они рисуются ниже из ${form.lines};
+  - новую строку скрипт копирует из <template id="line-template">.
+*/-->
+<body>
+
+<div th:fragment="editor(mode)" data-document-lines th:attr="data-mode=${mode}">
+    <div class="relative mb-4">
+        <label class="field-label" for="product-search">Добавить товар — артикул, название или штрихкод</label>
+        <input id="product-search" class="field" data-search autocomplete="off"
+               placeholder="Начните вводить или отсканируйте штрихкод и нажмите Enter">
+        <div data-results
+             class="absolute z-10 mt-1 hidden max-h-80 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg"></div>
+        <p data-search-message class="mt-1 text-sm text-red-700"></p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+            <tr>
+                <th class="w-8">№</th>
+                <th>Товар</th>
+                <th>Количество</th>
+                <th th:if="${mode == 'receipt'}">Закупочная цена, ₽</th>
+                <th th:if="${mode == 'sale'}" class="num">Цена</th>
+                <th th:if="${mode != 'write-off'}" class="num">Сумма</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody data-rows>
+            <th:block th:each="line : ${form.lines}" th:if="${line != null and line.productId != null}">
+                <tr th:replace="~{fragments/lines :: lineRow(${line}, ${mode})}"></tr>
+            </th:block>
+            </tbody>
+            <tfoot th:if="${mode != 'write-off'}">
+            <tr>
+                <td colspan="4" class="text-right font-medium">Итого</td>
+                <td class="num font-semibold" data-total>0,00 ₽</td>
+                <td></td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p data-empty class="py-6 text-center text-sm text-slate-500">Строк пока нет — найдите товар выше.</p>
+
+    <template id="line-template">
+        <tr th:replace="~{fragments/lines :: lineRow(null, ${mode})}"></tr>
+    </template>
+</div>
+
+<table>
+    <tr th:fragment="lineRow(line, mode)" data-row>
+        <td class="text-slate-400" data-index></td>
+        <td>
+            <input type="hidden" data-field="productId" th:value="${line?.productId}">
+            <input type="hidden" data-field="label" th:value="${line?.label}">
+            <input type="hidden" data-field="unitCode" th:value="${line?.unitCode}">
+            <span data-label-text th:text="${line?.label}"></span>
+            <span data-hint class="block text-xs text-slate-500"></span>
+        </td>
+        <td>
+            <div class="flex items-center gap-2">
+                <input class="field w-28 text-right" type="number" step="0.001" min="0.001" required
+                       data-field="quantity" aria-label="Количество"
+                       th:value="${line == null} ? '1' : ${@fmt.qtyInput(line.quantity)}">
+                <span class="text-sm text-slate-500" data-unit-text th:text="${line?.unitCode}"></span>
+            </div>
+        </td>
+        <td th:if="${mode == 'receipt'}">
+            <input class="field w-32 text-right" type="number" step="0.01" min="0" required
+                   data-field="price" aria-label="Закупочная цена" th:value="${line?.price}">
+        </td>
+        <td th:if="${mode == 'sale'}" class="num">
+            <input type="hidden" data-field="price" th:value="${line?.price}">
+            <span data-price-text th:text="${line == null} ? '' : ${@fmt.money(line.price)}"></span>
+        </td>
+        <td th:if="${mode != 'write-off'}" class="num" data-sum></td>
+        <td class="text-right">
+            <button type="button" class="btn btn-secondary btn-sm" data-remove aria-label="Удалить строку">✕</button>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--/* Любая другая ошибка (500 и т. п.). Подробности — в логе приложения, не на экране. */-->
+<head th:replace="~{fragments/layout :: head('Ошибка')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-10">
+    <div class="card max-w-xl">
+        <h1 class="page-title">Что-то пошло не так</h1>
+        <p class="mb-4 text-slate-700">Операция не выполнена. Попробуйте ещё раз; если ошибка повторяется, сообщите администратору.</p>
+        <p class="muted mb-4" th:if="${status}">Код ошибки: <span th:text="${status}">500</span></p>
+        <a class="btn btn-secondary" th:href="@{/}">На главную</a>
+    </div>
+</main>
+</body>
+</html>

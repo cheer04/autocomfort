@@ -1,0 +1,22 @@
+# Проверка на каждый push и pull request (этап 6): сборка + все тесты.
+# На раннерах GitHub уже есть Docker, поэтому Testcontainers поднимет PostgreSQL сам.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Сборка и тесты (unit + интеграционные)
+        run: ./mvnw -B verify

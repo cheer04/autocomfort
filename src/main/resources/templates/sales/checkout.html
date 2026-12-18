@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Касса')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-6">
+    <div class="mb-4 flex items-center justify-between">
+        <h1 class="page-title mb-0">Касса</h1>
+        <a class="link text-sm" th:href="@{/sales/shift}">Смена и итоги →</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="card space-y-4" th:action="@{/sales/checkout}" method="post" th:object="${form}">
+        <div th:replace="~{fragments/lines :: editor('sale')}"></div>
+        <p class="muted">Цены — текущие из каталога; в чек они записываются в момент проведения.</p>
+        <div class="flex gap-2 border-t border-slate-100 pt-4">
+            <button type="submit" class="btn btn-primary" data-once>Провести продажу</button>
+            <a class="btn btn-secondary" th:href="@{/sales/checkout}">Очистить</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/document-lines.js}"></script>
+</body>
+</html>

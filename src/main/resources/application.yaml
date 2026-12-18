@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: autocomfort
+
+  # База для разработки — docker-compose.yaml. Пароль не хранится в файле:
+  # он берётся из переменной окружения DB_PASSWORD (по умолчанию — из compose).
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/postgres}
+    username: ${DB_USER:myuser}
+    password: ${DB_PASSWORD:mysec}
+
+  flyway:
+    locations: classpath:db/migration
+
+  thymeleaf:
+    cache: false
+
+  mvc:
+    format:
+      date: iso
+
+server:
+  error:
+    whitelabel:
+      enabled: false

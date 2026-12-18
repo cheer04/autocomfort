@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Списание')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-6">
+    <h1 class="page-title">Списание товара</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="card space-y-4" th:action="@{/stock/write-offs/new}" method="post" th:object="${form}">
+        <div class="max-w-md">
+            <label class="field-label" for="reason">Причина *</label>
+            <select class="field" th:field="*{reason}" required>
+                <option value="">— выберите —</option>
+                <option th:each="r : ${reasons}" th:value="${r.name()}" th:text="${r.label()}">Брак</option>
+            </select>
+        </div>
+
+        <div th:replace="~{fragments/lines :: editor('write-off')}"></div>
+
+        <div class="flex gap-2 border-t border-slate-100 pt-4">
+            <button type="submit" class="btn btn-danger" data-once>Провести списание</button>
+            <a class="btn btn-secondary" th:href="@{/catalog}">Отмена</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/document-lines.js}"></script>
+</body>
+</html>

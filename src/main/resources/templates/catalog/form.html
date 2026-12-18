@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${productId == null} ? 'Новый товар' : 'Изменение товара')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-3xl px-4 py-6">
+    <h1 class="page-title" th:text="${productId == null} ? 'Новый товар' : 'Изменение товара'">Новый товар</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!--/* th:object + th:field: Spring сам подставит name, id и введённое значение. */-->
+    <form class="card space-y-4" method="post" th:object="${form}"
+          th:action="${productId == null} ? @{/catalog/products/new} : @{/catalog/products/{id}/edit(id=${productId})}">
+        <div class="grid gap-4 md:grid-cols-2">
+            <div>
+                <label class="field-label" for="article">Артикул *</label>
+                <input class="field font-mono" th:field="*{article}" required maxlength="50">
+            </div>
+            <div>
+                <label class="field-label" for="barcode">Штрихкод</label>
+                <input class="field font-mono" th:field="*{barcode}" maxlength="50" inputmode="numeric">
+            </div>
+        </div>
+        <div>
+            <label class="field-label" for="name">Название *</label>
+            <input class="field" th:field="*{name}" required maxlength="200">
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+            <div>
+                <label class="field-label" for="categoryId">Категория *</label>
+                <select class="field" th:field="*{categoryId}" required>
+                    <option value="">—</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Фильтры</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="brandId">Бренд *</label>
+                <select class="field" th:field="*{brandId}" required>
+                    <option value="">—</option>
+                    <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}">MANN</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="unitId">Единица *</label>
+                <select class="field" th:field="*{unitId}" required>
+                    <option th:each="u : ${units}" th:value="${u.id}" th:text="${u.code + ' — ' + u.name}">шт</option>
+                </select>
+            </div>
+        </div>
+        <div class="max-w-xs">
+            <label class="field-label" for="retailPrice">Розничная цена, ₽ *</label>
+            <input class="field" th:field="*{retailPrice}" type="number" step="0.01" min="0.01" required>
+        </div>
+        <div>
+            <label class="field-label" for="generationIds">Подходит к автомобилям</label>
+            <select class="field h-48" th:field="*{generationIds}" multiple>
+                <option th:each="g : ${generationOptions}" th:value="${g.id}" th:text="${g.label}">Toyota Camry XV70</option>
+            </select>
+            <p class="muted mt-1">Удерживайте Ctrl, чтобы выбрать несколько.</p>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary" data-once>Сохранить</button>
+            <a class="btn btn-secondary"
+               th:href="${productId == null} ? @{/catalog} : @{/catalog/products/{id}(id=${productId})}">Отмена</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

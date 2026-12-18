@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Продажи за день')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-5xl px-4 py-6">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+        <h1 class="page-title mb-0">Продажи за <span th:text="${@fmt.date(date)}">01.11.2026</span></h1>
+        <form th:action="@{/sales/report}" method="get" class="flex items-end gap-2">
+            <div>
+                <label class="field-label" for="date">Дата</label>
+                <input class="field" type="date" id="date" name="date" th:value="${date}">
+            </div>
+            <button class="btn btn-primary" type="submit">Показать</button>
+        </form>
+    </div>
+    <div class="card overflow-x-auto p-0">
+        <table class="table">
+            <thead><tr><th>Чек</th><th>Время</th><th>Продавец</th><th class="num">Строк</th><th class="num">Сумма</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${rows}">
+                <td><a class="link font-mono" th:href="@{/sales/sales/{id}(id=${s.id})}" th:text="${s.number}">Ч-1</a></td>
+                <td th:text="${@fmt.dateTime(s.postedAt)}">10:00</td>
+                <td th:text="${s.sellerName}">Петрова</td>
+                <td class="num" th:text="${s.lines}">2</td>
+                <td class="num" th:text="${@fmt.money(s.total)}">900 ₽</td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="5" class="py-6 text-center text-slate-500">Продаж нет</td></tr>
+            </tbody>
+            <tfoot th:unless="${rows.isEmpty()}">
+            <tr><td colspan="4" class="text-right font-medium">Итого (без учёта возвратов)</td>
+                <td class="num font-semibold" th:text="${@fmt.money(total)}">0 ₽</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</main>
+</body>
+</html>

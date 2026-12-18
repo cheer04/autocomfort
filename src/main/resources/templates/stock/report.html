@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Остатки')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+        <h1 class="page-title mb-0">
+            Остатки на конец дня <span th:text="${@fmt.date(report.date)}">01.11.2026</span>
+        </h1>
+        <form th:action="@{/stock/report}" method="get" class="flex items-end gap-2 print:hidden">
+            <div>
+                <label class="field-label" for="date">Дата</label>
+                <input class="field" type="date" id="date" name="date" th:value="${report.date}">
+            </div>
+            <button class="btn btn-primary" type="submit">Показать</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Печать</button>
+        </form>
+    </div>
+
+    <div class="card overflow-x-auto p-0">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Артикул</th>
+                <th>Товар</th>
+                <th>Категория</th>
+                <th class="num">Остаток</th>
+                <th class="num">Цена (текущая)</th>
+                <th class="num">Сумма</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${report.rows}">
+                <td class="font-mono"><a class="link" th:href="@{/stock/products/{id}/movements(id=${r.productId})}" th:text="${r.article}">BKR6E</a></td>
+                <td th:text="${r.name}">Свеча</td>
+                <td th:text="${r.categoryName}">Свечи</td>
+                <td class="num" th:text="${@fmt.qty(r.quantity) + ' ' + r.unitCode}">4 шт</td>
+                <td class="num" th:text="${@fmt.money(r.retailPrice)}">450 ₽</td>
+                <td class="num" th:text="${@fmt.money(r.retailValue)}">1 800 ₽</td>
+            </tr>
+            <tr th:if="${report.rows.isEmpty()}">
+                <td colspan="6" class="py-6 text-center text-slate-500">На эту дату на складе ничего не было</td>
+            </tr>
+            </tbody>
+            <tfoot th:unless="${report.rows.isEmpty()}">
+            <tr>
+                <td colspan="5" class="text-right font-medium">Итого в розничных ценах</td>
+                <td class="num font-semibold" th:text="${@fmt.money(report.totalValue)}">0 ₽</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="muted mt-2">Остаток считается по журналу движений до конца выбранного дня; товары с нулевым остатком не показаны.</p>
+</main>
+</body>
+</html>

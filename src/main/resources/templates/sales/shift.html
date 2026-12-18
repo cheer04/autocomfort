@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Смена')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-5xl px-4 py-6">
+    <h1 class="page-title">Смена</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!--/* Смена закрыта: только кнопка «Открыть» */-->
+    <div th:if="${summary == null}" class="card">
+        <p class="mb-4 text-slate-700">Смена не открыта. Продавать и принимать возвраты можно только в открытой смене.</p>
+        <form th:action="@{/sales/shift/open}" method="post">
+            <button type="submit" class="btn btn-primary" data-once>Открыть смену</button>
+        </form>
+    </div>
+
+    <div th:if="${summary != null}" class="space-y-4">
+        <div class="card">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <div class="text-lg font-semibold">Смена № <span th:text="${summary.shift.id}">1</span> открыта</div>
+                    <div class="muted">с <span th:text="${@fmt.dateTime(summary.shift.openedAt)}">01.11.2026 09:00</span></div>
+                </div>
+                <div class="flex gap-2">
+                    <a class="btn btn-primary" th:href="@{/sales/checkout}">К кассе</a>
+                    <form th:action="@{/sales/shift/close}" method="post"
+                          onsubmit="return confirm('Закрыть смену? После этого продажи будут недоступны до открытия новой.')">
+                        <button type="submit" class="btn btn-secondary" data-once>Закрыть смену</button>
+                    </form>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div class="rounded-md bg-slate-50 p-3">
+                    <div class="muted">Продажи (<span th:text="${summary.salesCount}">0</span>)</div>
+                    <div class="text-xl font-semibold tabular-nums" th:text="${@fmt.money(summary.salesTotal)}">0 ₽</div>
+                </div>
+                <div class="rounded-md bg-slate-50 p-3">
+                    <div class="muted">Возвраты (<span th:text="${summary.returnsCount}">0</span>)</div>
+                    <div class="text-xl font-semibold tabular-nums" th:text="${@fmt.money(summary.returnsTotal)}">0 ₽</div>
+                </div>
+                <div class="rounded-md bg-slate-50 p-3">
+                    <div class="muted">Итого в кассе</div>
+                    <div class="text-xl font-semibold tabular-nums" th:text="${@fmt.money(summary.cash())}">0 ₽</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card overflow-x-auto p-0">
+            <table class="table">
+                <thead><tr><th>Чек</th><th>Время</th><th class="num">Строк</th><th class="num">Сумма</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${sales}">
+                    <td><a class="link font-mono" th:href="@{/sales/sales/{id}(id=${s.id})}" th:text="${s.number}">Ч-1</a></td>
+                    <td th:text="${@fmt.dateTime(s.postedAt)}">10:00</td>
+                    <td class="num" th:text="${s.lines}">2</td>
+                    <td class="num" th:text="${@fmt.money(s.total)}">900 ₽</td>
+                </tr>
+                <tr th:if="${sales.isEmpty()}"><td colspan="4" class="py-6 text-center text-slate-500">Продаж в этой смене ещё нет</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-4" th:unless="${recent.isEmpty()}">
+        <h2 class="mb-2 font-semibold">Последние смены</h2>
+        <ul class="text-sm">
+            <li th:each="s : ${recent}">
+                № <span th:text="${s.id}">1</span>:
+                <span th:text="${@fmt.dateTime(s.openedAt)}">01.11 09:00</span> —
+                <span th:text="${s.closedAt == null} ? 'открыта' : ${@fmt.dateTime(s.closedAt)}">18:00</span>
+            </li>
+        </ul>
+    </div>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

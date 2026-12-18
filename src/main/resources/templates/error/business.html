@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Операция отклонена')}"></head>
+<body class="min-h-screen bg-slate-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="mx-auto max-w-6xl px-4 py-10">
+    <div class="card max-w-xl">
+        <h1 class="page-title">Операция отклонена</h1>
+        <div class="alert alert-error" th:text="${message}">Причина</div>
+        <a class="btn btn-secondary" href="javascript:history.back()">Назад</a>
+    </div>
+</main>
+</body>
+</html>
